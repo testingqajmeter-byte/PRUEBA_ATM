@@ -1,171 +1,131 @@
-# LATAM QA Automation - Proyecto de Pruebas Automatizadas
+﻿# LATAM QA Automation
 
-Proyecto de automatización de pruebas para LATAM Airlines que incluye generación de datos de prueba ficticios y automatización de UI.
+Automatización de pruebas de UI y generación de datos de prueba para LATAM Airlines.
 
-## Estructura del Proyecto
+## Descripción
+
+Este proyecto contiene:
+
+- generación de datos de prueba con Java y SQLite
+- persistencia local en `latam_qa.db`
+- pruebas de interfaz de usuario con Selenium WebDriver y JUnit
+- exportación de datos a CSV en `output/`
+
+## Requisitos
+
+- Java 11 o superior
+- Maven 3.6 o superior
+- Google Chrome o Chromium instalado
+- ChromeDriver compatible (opcional si usas WebDriverManager)
+
+## Preparación
+
+1. Abrir PowerShell.
+2. Navegar al directorio del proyecto:
+
+```powershell
+cd C:\Pruebas_ATM\latam-qa-automation
+```
+
+3. Construir el proyecto:
+
+```powershell
+mvn clean install
+```
+
+## Cómo ejecutar los tests
+
+### Opción 1: Ejecutar con el script local
+
+```powershell
+.\run-tests.ps1
+```
+
+Esto ejecuta `mvn -f latam-qa-automation/pom.xml test`.
+
+### Opción 2: Ejecutar directamente desde Maven
+
+```powershell
+mvn test
+```
+
+### Opción 3: Especificar un ChromeDriver local
+
+```powershell
+.\run-tests.ps1 -ChromeDriverPath "C:\path\to\chromedriver.exe"
+```
+
+O bien, con Maven directo:
+
+```powershell
+mvn test -Dwebdriver.chrome.driver="C:\path\to\chromedriver.exe"
+```
+
+## Generación de datos de prueba
+
+### Generar datos de prueba secuencialmente
+
+```powershell
+mvn exec:java -Dexec.mainClass="com.latam.qa.data.TestDataGenerator" -Dexec.args="50 false"
+```
+
+### Generar datos de prueba en paralelo
+
+```powershell
+mvn exec:java -Dexec.mainClass="com.latam.qa.data.TestDataGenerator" -Dexec.args="100 true"
+```
+
+Los datos generados se exportan a `output/latam_test_data.csv` y también se guardan en `latam_qa.db`.
+
+## Reportes
+
+### Reportes de Maven Surefire
+
+```powershell
+mvn surefire-report:report
+```
+
+Resultado esperado:
+
+- `target/site/surefire-report.html`
+
+## Estructura del proyecto
 
 ```
 latam-qa-automation/
 ├── src/
-│   ├── main/
-│   │   ├── java/com/latam/qa/
-│   │   │   ├── data/           # Generación de datos (OOP, Patrones, SOLID)
-│   │   │   ├── database/       # Gestión de base de datos SQLite
-│   │   │   └── ui/
-│   │   │       ├── pages/      # Page Objects
-│   │   │       └── steps/      # Step Definitions
-│   │   └── resources/
-│   │       └── serenity/       # Configuración de Serenity
-│   └── test/
-│       ├── java/              # Test runners
-│       └── resources/
-│           └── features/      # Archivos Gherkin
-├── output/                     # Datos generados en CSV
-└── pom.xml                     # Dependencias Maven
-
+│   ├── main/java/com/latam/qa/data/
+│   ├── main/java/com/latam/qa/database/
+│   ├── main/java/com/latam/qa/ui/pages/
+│   ├── test/java/com/latam/qa/ui/
+│   └── test/resources/
+├── output/
+├── pom.xml
+├── run-tests.ps1
+└── latam_qa.db
 ```
 
-## Características Implementadas
+## En qué consiste el test actual
 
-### PARTE 1: Generación de Datos
+- `src/test/java/com/latam/qa/ui/UITest.java`
+- Crea el navegador Chrome en modo incógnito
+- Ejecuta tres pruebas básicas de búsqueda de vuelo
+- Maneja banner de cookies si está presente
 
-✅ **Pilares OOP:**
-- Encapsulamiento: Clases con atributos privados y getters
-- Abstracción: Interfaz `Person` y clase abstracta `AbstractPerson`
-- Herencia: `IndividualPerson` y `CompanyPerson` extienden `AbstractPerson`
-- Polimorfismo: Implementación del método `isCompany()` diferente en cada subclase
+## Notas
 
-✅ **Patrones de Diseño:**
-- Factory Pattern: `PersonFactory` para crear instancias de personas
-- Singleton Pattern: `DatabaseManager` con instancia única
-- Repository Pattern: `PersonRepository` para acceso a datos
+- Mantén `latam_qa.db` si deseas conservar los datos generados.
+- Borra `target/` si quieres forzar una compilación limpia.
+- Si el sitio de LATAM cambia, puede ser necesario actualizar los selectores en `LatamHomePage`.
 
-✅ **Principios SOLID:**
-- S: Cada clase tiene una única responsabilidad
-- O: Clases abiertas para extensión, cerradas para modificación
-- L: CompanyPerson y IndividualPerson pueden reemplazar AbstractPerson
-- I: Interfaz segmentada Person
-- D: Inyección de dependencias en Repository
+## Publicación a GitHub
 
-✅ **Validaciones de Datos:**
-- Nombres y apellidos únicos por combinación
-- Edad: 11-79 años
-- Documentos: Formato específico por tipo de persona
-- Idioma: No español en países diferentes a Colombia
-- Datos almacenados en SQLite
-
-✅ **Funcionalidades:**
-- Generación configurable de N registros
-- Exportación a CSV
-- Ejecución en paralelo con múltiples threads
-- Gestión de datos persistente en BD
-
-### PARTE 2: Automatización de UI
-
-✅ **Casos de Prueba (Serenity + Cucumber):**
-1. Búsqueda exitosa de vuelos con datos válidos
-2. Búsqueda con destino inexistente
-3. Búsqueda con fecha anterior
-
-✅ **Características:**
-- Modo incógnito automático
-- Gestión de cookies
-- Integración con datos generados en Parte 1
-- Reportes HTML de Serenity
-
-## Instalación y Requisitos
-
-### Requisitos Previos
-- Java 11+
-- Maven 3.6+
-- Chrome/Chromium
-- ChromeDriver (compatibles con tu versión de Chrome)
-
-### Instalación
-
-```bash
-# Clonar el repositorio
-git clone <repository-url>
-cd latam-qa-automation
-
-# Descargar dependencias
-mvn clean install
-
-# Descargar ChromeDriver
-# Descargarlo desde: https://chromedriver.chromium.org/
-# Colocarlo en el PATH del sistema o en el proyecto
+```powershell
+git init
+git add .
+git commit -m "Automation: pruebas y generador de datos"
+git branch -M main
+git remote add origin https://github.com/YOUR_GITHUB_USER/YOUR_REPO.git
+git push -u origin main
 ```
 
-## Ejecución
-
-### 1. Generar Datos de Prueba (Secuencial)
-```bash
-mvn exec:java -Dexec.mainClass="com.latam.qa.data.TestDataGenerator" -Dexec.args="50 false"
-```
-- Genera 50 registros y los exporta a `output/latam_test_data.csv`
-
-### 2. Generar Datos en Paralelo
-```bash
-mvn exec:java -Dexec.mainClass="com.latam.qa.data.TestDataGenerator" -Dexec.args="100 true"
-```
-- Genera 100 registros usando 4 threads
-
-### 3. Ejecutar Tests de Automatización
-```bash
-mvn test
-```
-
-### 4. Ejecutar Tests Específicos
-```bash
-mvn test -Dcucumber.filter.tags="@search-valid"
-```
-
-### 5. Generar Reportes de Serenity
-```bash
-mvn serenity:aggregate
-# Los reportes se generan en: target/site/serenity/index.html
-```
-
-## Base de Datos
-
-- **Tipo:** SQLite
-- **Ubicación:** `latam_qa.db` (en el directorio raíz del proyecto)
-- **Tabla:** `persons` con campos: id, first_name, last_name, document_id, age, city, country, language, is_company, created_at
-
-### Consultas de Ejemplo
-
-```sql
--- Ver todos los registros
-SELECT * FROM persons;
-
--- Ver personas por país
-SELECT * FROM persons WHERE country = 'Colombia';
-
--- Ver solo empresas
-SELECT * FROM persons WHERE is_company = 1;
-
--- Contar registros
-SELECT COUNT(*) FROM persons;
-```
-
-## Archivos Generados
-
-- **CSV:** `output/latam_test_data.csv` - Datos de prueba en formato CSV
-- **Reportes:** `target/site/serenity/index.html` - Reportes HTML de ejecución
-- **BD:** `latam_qa.db` - Base de datos SQLite
-
-## Notas Importantes
-
-- Los tests de UI requieren conexión a internet
-- Chrome debe estar instalado
-- El sitio web de LATAM puede cambiar y requerir actualizaciones en los selectores
-- El modo incógnito evita interferencias de cookies
-- La ejecución en paralelo mejora significativamente la generación de datos
-
-## Estructura de Carpetas Limpia
-
-Solo se incluyen archivos necesarios para la ejecución. No hay código de prueba o comentarios innecesarios.
-
-## Contribuciones
-
-Este es un proyecto de prueba de concepto para LATAM Airlines.
